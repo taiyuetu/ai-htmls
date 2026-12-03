@@ -652,9 +652,15 @@
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
                 const href = this.getAttribute('href');
-                if (href === '#') return;
+                if (!href || href === '#') return;
 
-                const target = document.querySelector(href);
+                let target = null;
+                try {
+                    target = document.querySelector(href);
+                } catch (err) {
+                    // Cross-page links are not valid selectors; let the browser navigate.
+                    return;
+                }
                 if (target) {
                     e.preventDefault();
                     const headerHeight = DOM.header.offsetHeight;
